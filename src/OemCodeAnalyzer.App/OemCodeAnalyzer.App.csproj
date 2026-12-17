@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- WPF user interface (MVVM). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>OemCodeAnalyzer.App</RootNamespace>
+    <AssemblyName>OemCodeAnalyzer</AssemblyName>
+    <!-- Comarch ERP XL API is 32-bit, so the whole process has to be 32-bit. -->
+    <PlatformTarget>x86</PlatformTarget>
+    <RuntimeIdentifier>win-x86</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Icon of the exe, the taskbar and the windows (WPF windows without their own Icon use it). -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- UI texts are intentionally formatted with the user's culture. -->
+    <NoWarn>$(NoWarn);CA1305</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OemCodeAnalyzer.Core\OemCodeAnalyzer.Core.csproj" />
+    <ProjectReference Include="..\OemCodeAnalyzer.Infrastructure\OemCodeAnalyzer.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Logins and passwords (XL, SQL). Not committed to the repository - see README. -->
+    <Content Include="appsettings.local.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('appsettings.local.json')" />
+  </ItemGroup>
+
+</Project>

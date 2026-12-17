@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Implementations of Core abstractions: SQL Server, Comarch ERP XL API, spreadsheets. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>OemCodeAnalyzer.Infrastructure</RootNamespace>
+    <!-- Comarch ERP XL API (cdn_api.dll) is a 32-bit library. -->
+    <PlatformTarget>x86</PlatformTarget>
+    <!-- Required by the source-generated P/Invoke (user32.dll, cdn_sys.dll). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" />
+    <PackageReference Include="ExcelDataReader" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- .NET wrapper of the XL API 2025.1, copied next to the application. -->
+    <Reference Include="cdn_api20251.net">
+      <HintPath>..\..\lib\cdn_api20251.net.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OemCodeAnalyzer.Core\OemCodeAnalyzer.Core.csproj" />
+  </ItemGroup>
+
+</Project>

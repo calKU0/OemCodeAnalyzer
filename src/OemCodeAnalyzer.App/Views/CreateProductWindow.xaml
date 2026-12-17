@@ -1,0 +1,280 @@
+<Window x:Class="OemCodeAnalyzer.App.Views.CreateProductWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:OemCodeAnalyzer.App.ViewModels"
+        xmlns:common="clr-namespace:OemCodeAnalyzer.App.Common"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:CreateProductViewModel}"
+        Title="Nowa karta towaru"
+        Width="900" Height="760" MinWidth="560" MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Background="{StaticResource AppBackgroundBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="Segoe UI"
+        FontSize="13">
+
+    <Window.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+        <Style x:Key="Field" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Padding" Value="6,5" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,4" />
+        </Style>
+        <Style x:Key="PickedValue" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="Margin" Value="0,4" />
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+        </Style>
+    </Window.Resources>
+
+    <!-- Scroll bars instead of cut off controls when the window is smaller than 720 x 540 -->
+    <common:FitScrollViewer ContentMinWidth="720" ContentMinHeight="540">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" Margin="2,0,0,12" />
+
+        <!-- Product and supplier -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.ColumnSpan="3" Style="{StaticResource SectionTitle}" Text="Towar" />
+
+                    <TextBlock Grid.Row="1" Style="{StaticResource FieldLabel}" Text="Kod *" />
+                    <TextBox x:Name="CodeBox" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Field}"
+                             Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" MaxLength="{Binding CodeMaxLength}" FontWeight="SemiBold" />
+
+                    <TextBlock Grid.Row="2" Style="{StaticResource FieldLabel}" Text="Nazwa *" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Field}"
+                             Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="{Binding NameMaxLength}" />
+
+                    <TextBlock Grid.Row="3" Style="{StaticResource FieldLabel}" Text="Grupa *" />
+                    <Border Grid.Row="3" Grid.Column="1" Style="{StaticResource PickedValue}" ToolTip="{Binding GroupText}">
+                        <TextBlock Text="{Binding GroupText}" TextTrimming="CharacterEllipsis">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasGroup}" Value="False">
+                                            <Setter Property="Foreground" Value="{StaticResource TextDisabledBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Border>
+                    <Button Grid.Row="3" Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Wybierz…" Margin="8,4,0,4"
+                            Command="{Binding PickGroupCommand}" ToolTip="F4 - drzewo grup towarowych Comarch ERP XL" />
+
+                    <TextBlock Grid.Row="4" Style="{StaticResource FieldLabel}" Text="Kod PCN *" />
+                    <TextBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Field}" HorizontalAlignment="Left" Width="140"
+                             Text="{Binding PcnCode, UpdateSourceTrigger=PropertyChanged}" MaxLength="{Binding PcnMaxLength}"
+                             ToolTip="Kod taryfy celnej (CN), np. 84339000" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.ColumnSpan="3" Style="{StaticResource SectionTitle}" Text="Dostawca" />
+
+                    <TextBlock Grid.Row="1" Style="{StaticResource FieldLabel}" Text="Dostawca *" />
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource PickedValue}" ToolTip="{Binding SupplierText}">
+                        <TextBlock Text="{Binding SupplierText}" TextTrimming="CharacterEllipsis">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasSupplier}" Value="False">
+                                            <Setter Property="Foreground" Value="{StaticResource TextDisabledBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Border>
+                    <Button Grid.Row="1" Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Wybierz…" Margin="8,4,0,4"
+                            Command="{Binding PickSupplierCommand}" ToolTip="F5 - lista kontrahentów Comarch ERP XL" />
+
+                    <TextBlock Grid.Row="2" Style="{StaticResource FieldLabel}" Text="Kod u dostawcy" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Field}" IsReadOnly="True"
+                             Text="{Binding SupplierCode, Mode=OneWay}" Foreground="{StaticResource TextSecondaryBrush}" />
+
+                    <TextBlock Grid.Row="3" Style="{StaticResource FieldLabel}" Text="Cena zakupu" />
+                    <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
+                        <TextBox Style="{StaticResource Field}" Width="120" TextAlignment="Right"
+                                 Text="{Binding PurchasePriceText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Cena z pliku - można zmienić" />
+                        <ComboBox Width="80" Margin="8,4,0,4" IsEditable="True" ItemsSource="{Binding Currencies}" VerticalContentAlignment="Center"
+                                  Text="{Binding Currency, UpdateSourceTrigger=PropertyChanged}" ToolTip="Waluta ceny dostawcy" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- OEM numbers -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,12,0,0">
+            <DockPanel>
+                <!-- Buttons first, so a narrow window trims the description instead of cutting the buttons off -->
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Tag="&#xE74D;" Content="Usuń" Margin="8,0,0,0"
+                            Click="RemoveOems_Click" ToolTip="Delete - usuwa zaznaczone numery" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Tag="&#xE710;" Content="Dodaj" Margin="8,0,0,0"
+                            Click="AddOem_Click" ToolTip="Insert" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Tag="&#xE77B;" Content="Producent…" Margin="8,0,0,0"
+                            Click="PickProducer_Click" ToolTip="F2 - ustawia producenta zaznaczonych numerów" />
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center" Text="Numery OEM" />
+                    <TextBlock Style="{StaticResource SecondaryText}" VerticalAlignment="Center" Margin="10,0,0,0"
+                               TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                               Text="zapisywane w dbo.TwrKodyOEM; producent podpowiadany z marki w pliku"
+                               ToolTip="Numery zapisywane w dbo.TwrKodyOEM; producent podpowiadany z marki w pliku" />
+                </DockPanel>
+
+                <DataGrid x:Name="OemsGrid" ItemsSource="{Binding Oems}" SelectionMode="Extended" SelectionUnit="FullRow"
+                          IsReadOnly="False" CanUserAddRows="False" CanUserDeleteRows="False" PreviewKeyDown="OemsGrid_PreviewKeyDown">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Numer OEM" Binding="{Binding Code, UpdateSourceTrigger=PropertyChanged}" Width="200">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource CellWithTooltip}">
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                            <DataGridTextColumn.EditingElementStyle>
+                                <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                    <Setter Property="MaxLength" Value="50" />
+                                </Style>
+                            </DataGridTextColumn.EditingElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTemplateColumn Header="Producent" Width="*" MinWidth="180" IsReadOnly="True">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:OemNumberItemViewModel}">
+                                    <Button Click="ProducerCell_Click" Cursor="Hand" HorizontalAlignment="Left" Padding="4,0"
+                                            Background="Transparent" BorderThickness="0" Focusable="False"
+                                            ToolTip="Kliknij albo naciśnij F2, aby wybrać producenta">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <ContentPresenter VerticalAlignment="Center" />
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                        <TextBlock Text="{Binding ProducerText}" TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasProducer}" Value="False">
+                                                            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                                            <Setter Property="TextDecorations" Value="Underline" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Button>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Szukaj B2B" Width="90" IsReadOnly="True">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:OemNumberItemViewModel}">
+                                    <CheckBox Style="{StaticResource GridCheckBox}" IsChecked="{Binding SearchInB2b, UpdateSourceTrigger=PropertyChanged}"
+                                              ToolTip="Towar jest wyszukiwany na B2B po tym numerze (Spacja)" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Pokaż B2B" Width="90" IsReadOnly="True">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:OemNumberItemViewModel}">
+                                    <CheckBox Style="{StaticResource GridCheckBox}" IsChecked="{Binding ShowInB2b, UpdateSourceTrigger=PropertyChanged}"
+                                              ToolTip="Numer jest pokazywany na B2B (Shift+Spacja)" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Marka w pliku" Binding="{Binding Brand}" Width="130" IsReadOnly="True"
+                                            ElementStyle="{StaticResource CellWithTooltip}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <!-- Errors -->
+        <Border Grid.Row="3" Margin="0,12,0,0" Padding="12,8" CornerRadius="6"
+                Background="{StaticResource NotFoundBackgroundBrush}" BorderBrush="{StaticResource NotFoundBorderBrush}" BorderThickness="1"
+                Visibility="{Binding HasErrors, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xE783;" Margin="0,2,10,0" VerticalAlignment="Top"
+                           Foreground="{StaticResource NotFoundForegroundBrush}" />
+                <TextBlock Text="{Binding Errors}" TextWrapping="Wrap" Foreground="{StaticResource NotFoundForegroundBrush}" />
+            </DockPanel>
+        </Border>
+
+        <!-- Buttons -->
+        <DockPanel Grid.Row="4" Margin="0,14,0,0" LastChildFill="False">
+            <TextBlock DockPanel.Dock="Left" Style="{StaticResource SecondaryText}" VerticalAlignment="Center"
+                       Text="Ctrl+Enter - załóż   ·   F4 grupa   ·   F5 dostawca   ·   F2 producent   ·   Esc - anuluj" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Tag="&#xE73E;" Content="Załóż kartę" MinWidth="130" Margin="8,0,0,0"
+                    Command="{Binding CreateCommand}" ToolTip="Ctrl+Enter" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Anuluj" MinWidth="100" IsCancel="True" />
+        </DockPanel>
+
+        <!-- Overlay while XL or the database is working -->
+        <Grid Grid.RowSpan="5" Margin="-16" Background="{StaticResource OverlayBrush}"
+              Visibility="{Binding IsWorking, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource Card}" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,18">
+                <StackPanel>
+                    <ProgressBar Style="{StaticResource ThinProgressBar}" IsIndeterminate="True" Width="240" />
+                    <TextBlock Text="{Binding WorkingText}" FontWeight="SemiBold" Margin="0,12,0,0" HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+    </common:FitScrollViewer>
+</Window>
