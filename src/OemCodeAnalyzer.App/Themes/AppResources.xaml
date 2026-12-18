@@ -5,7 +5,7 @@
     <ResourceDictionary.MergedDictionaries>
         <!-- Windows 11 "Fluent" look of the standard controls (light theme) -->
         <ResourceDictionary Source="pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.Light.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/OemCodeAnalyzer;component/Themes/Theme.xaml" />
+        <ResourceDictionary Source="/Themes/Theme.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />

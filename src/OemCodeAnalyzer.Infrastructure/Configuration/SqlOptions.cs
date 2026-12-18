@@ -22,8 +22,8 @@ public sealed class SqlOptions
     /// Contractor of the in-house production: its internal receipts (PW) count as purchases of goods made in-house,
     /// which have no FZ/FAI invoices. Empty - only FZ/FAI are used.
     /// </summary>
-    public string ProductionSupplier { get; set; } = string.Empty;
+    public string ProductionSupplier { get; set; } = "GĄSKA-PRODUKCJA";
 
     /// <summary>Database of the B2B platform with search and click statistics (on the same server).</summary>
-    public string B2bDatabase { get; set; } = "b2b";
+    public string B2bDatabase { get; set; } = "nowe_b2b";
 }

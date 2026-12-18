@@ -130,7 +130,7 @@ internal sealed class XlClient(IOptions<XlOptions> options, ErpContext context, 
         var result = Api.XLNowyTowar(_sessionId, ref productHandle, info);
         if (result != 0)
         {
-            // Same handling as in the other XL add-ons: an opened card is always closed before reporting the error.
+            // Same handling as in IZP: an opened card is always closed before reporting the error.
             if (productHandle != 0)
             {
                 var closed = Api.XLZamknijTowar(productHandle, new XLZamkniecieTowaruInfo_20251 { Wersja = ApiVersion });

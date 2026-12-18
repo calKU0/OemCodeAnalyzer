@@ -11,10 +11,17 @@ namespace OemCodeAnalyzer.App.Services;
 /// </summary>
 /// <remarks>
 /// Columns are identified by their header text, so adding, removing or reordering columns in a new version of the
-/// program does not break the saved layout - unknown columns are skipped, new columns keep their defaults.
+/// program does not break the saved layout - unknown columns are skipped, new columns appear next to the column
+/// they follow in the program (not at the end).
 /// </remarks>
 public static class UiLayoutStore
 {
+    /// <summary>
+    /// Version of the saved column order. Orders saved with a lower version are ignored once (widths are kept):
+    /// version 1 - earlier versions pushed newly added columns (e.g. "Zam. ZZ") to the end and saved them there.
+    /// </summary>
+    private const int ColumnOrderVersion = 1;
+
     private static readonly string FilePath =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OemCodeAnalyzer", "layout.json");
 
@@ -32,14 +39,19 @@ public static class UiLayoutStore
                 c.Width.IsStar))
             .ToList();
 
-        Update(layout => layout.Grids[key] = columns);
+        Update(layout =>
+        {
+            layout.Grids[key] = columns;
+            layout.ColumnOrderVersions[key] = ColumnOrderVersion;
+        });
     }
 
     /// <summary>Restores width and display order of the grid columns saved under <paramref name="key"/>.</summary>
     public static void RestoreColumns(DataGrid grid, string key)
     {
         ArgumentNullException.ThrowIfNull(grid);
-        if (!Load().Grids.TryGetValue(key, out var saved))
+        var layout = Load();
+        if (!layout.Grids.TryGetValue(key, out var saved))
         {
             return;
         }
@@ -56,13 +68,31 @@ public static class UiLayoutStore
             }
         }
 
-        // Display order: apply from the lowest index so every assignment lands where it was saved.
-        foreach (var column in saved.OrderBy(c => c.DisplayIndex))
+        if (layout.ColumnOrderVersions.GetValueOrDefault(key) < ColumnOrderVersion)
         {
-            if (byHeader.TryGetValue(column.Header, out var target) && column.DisplayIndex >= 0 && column.DisplayIndex < grid.Columns.Count)
+            return;
+        }
+
+        // Display order: the saved columns in their saved order; a column the saved layout does not know
+        // (added in a newer version of the program) goes right after the column it follows in the program.
+        var savedIndex = saved.GroupBy(c => c.Header).ToDictionary(g => g.Key, g => g.First().DisplayIndex);
+        var order = grid.Columns
+            .Where(c => c.Header is string header && savedIndex.ContainsKey(header))
+            .OrderBy(c => savedIndex[(string)c.Header])
+            .ToList();
+
+        for (var i = 0; i < grid.Columns.Count; i++)
+        {
+            if (!order.Contains(grid.Columns[i]))
             {
-                target.DisplayIndex = column.DisplayIndex;
+                order.Insert(i == 0 ? 0 : order.IndexOf(grid.Columns[i - 1]) + 1, grid.Columns[i]);
             }
+        }
+
+        // Apply from the lowest index so every assignment lands where it belongs.
+        for (var i = 0; i < order.Count; i++)
+        {
+            order[i].DisplayIndex = i;
         }
     }
 
@@ -115,6 +145,9 @@ public static class UiLayoutStore
     private sealed class Layout
     {
         public Dictionary<string, List<ColumnLayout>> Grids { get; set; } = [];
+
+        /// <summary>Version of the column order saved for each grid (missing = 0, saved by an old version).</summary>
+        public Dictionary<string, int> ColumnOrderVersions { get; set; } = [];
 
         public Dictionary<string, double> Sizes { get; set; } = [];
     }
